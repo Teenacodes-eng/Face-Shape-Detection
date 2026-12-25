@@ -18,12 +18,8 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 
-/* MAIN BACKGROUND */
 html, body, [data-testid="stAppViewContainer"] {
-    background: linear-gradient(135deg,
-        #f4eaff 0%,
-        #ffeaf3 50%,
-        #e9e5ff 100%) !important;
+    background: linear-gradient(135deg,#f4eaff 0%,#ffeaf3 50%,#e9e5ff 100%) !important;
 }
 
 [data-testid="stHeader"] {
@@ -45,18 +41,16 @@ header, footer {
     visibility: hidden;
 }
 
-/* TEXT */
 h1, h2, h3, p, label {
     font-family: 'Poppins', sans-serif;
 }
 
-/* HERO */
 .hero {
-    background: linear-gradient(120deg, #6841a5, #a05db5, #e18caf);
+    background: linear-gradient(120deg,#6841a5,#a05db5,#e18caf);
     padding: 42px;
     border-radius: 28px;
     color: white;
-    box-shadow: 0 12px 35px rgba(100, 60, 140, .22);
+    box-shadow: 0 12px 35px rgba(100,60,140,.22);
     margin-bottom: 30px;
 }
 
@@ -79,7 +73,6 @@ h1, h2, h3, p, label {
     font-size: 15px;
 }
 
-/* SECTION HEADING */
 .section-heading {
     font-family: 'Playfair Display', serif;
     font-size: 29px;
@@ -94,7 +87,6 @@ h1, h2, h3, p, label {
     margin-bottom: 18px;
 }
 
-/* PHOTO CARDS */
 [data-testid="stCameraInput"] {
     background: rgba(255,255,255,.88) !important;
     border: 2px solid #e8d8f3 !important;
@@ -110,7 +102,6 @@ h1, h2, h3, p, label {
     border: none !important;
 }
 
-/* BUTTON */
 .stButton > button {
     background: linear-gradient(100deg,#7045a1,#c16da7) !important;
     color: white !important;
@@ -128,7 +119,6 @@ h1, h2, h3, p, label {
     transform: translateY(-2px);
 }
 
-/* RESULT */
 .result-card {
     background: linear-gradient(120deg,#7045a1,#a85eae,#dc87ad);
     color: white;
@@ -149,7 +139,6 @@ h1, h2, h3, p, label {
     color: #fff0fa !important;
 }
 
-/* METRICS */
 .metric-card {
     background: white;
     border: 1px solid #eadcf4;
@@ -172,12 +161,10 @@ h1, h2, h3, p, label {
     margin-top: 8px;
 }
 
-/* INFO */
 div[data-testid="stAlert"] {
     border-radius: 14px;
 }
 
-/* FOOTER */
 .footer {
     text-align: center;
     color: #947ba5;
@@ -308,7 +295,7 @@ with middle:
     )
 
 
-# RESULTS
+# CAMERA RESULTS
 if analyze:
 
     photos = [photo1, photo2, photo3]
@@ -436,9 +423,88 @@ if analyze:
                 )
 
 
+# GALLERY PHOTO ANALYSIS - AT THE END
+st.markdown("""
+<div class="section-heading">📸 Analyze from Gallery</div>
+<div class="section-description">
+Upload a photo from your device gallery to analyze your face.
+</div>
+""", unsafe_allow_html=True)
+
+gallery_photo = st.file_uploader(
+    "Choose a face photo",
+    type=["jpg", "jpeg", "png"],
+    key="gallery_photo"
+)
+
+if gallery_photo is not None:
+
+    gallery_image = Image.open(gallery_photo).convert("RGB")
+
+    st.image(
+        gallery_image,
+        caption="Uploaded Gallery Photo",
+        width=300
+    )
+
+    if st.button("✨ ANALYZE GALLERY PHOTO", use_container_width=True):
+
+        with st.spinner("Analyzing gallery photo..."):
+
+            shape, measurements, output = analyze_photo(gallery_photo)
+
+        if shape is None:
+
+            st.error(
+                "No face detected. Please upload a clear front-facing photo."
+            )
+
+        else:
+
+            st.markdown(f"""
+            <div class="result-card">
+                <div style="letter-spacing:3px;font-size:12px;">
+                    GALLERY PHOTO RESULT
+                </div>
+                <h2>{shape}</h2>
+                <p>Your estimated face shape from the uploaded photo.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+            st.markdown("""
+            <div class="section-heading">Facial Measurements</div>
+            """, unsafe_allow_html=True)
+
+            cols = st.columns(4)
+
+            for col, (key, value) in zip(cols, measurements.items()):
+
+                with col:
+                    st.markdown(f"""
+                    <div class="metric-card">
+                        <div class="metric-title">{key}</div>
+                        <div class="metric-number">{value}</div>
+                        <div class="metric-title">Approx. pixels</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+            st.markdown("""
+            <div class="section-heading">Face Landmark Preview</div>
+            """, unsafe_allow_html=True)
+
+            st.image(output, use_container_width=True)
+
+            st.info(
+                "Note: Gallery analysis is an approximate estimate "
+                "based on facial landmarks."
+            )
+
+
 # FOOTER
 st.markdown("""
 <div class="footer">
     ✨ FACE STUDIO · DISCOVER YOUR UNIQUE FEATURES ✨
 </div>
 """, unsafe_allow_html=True)
+
+
